@@ -20,11 +20,8 @@ let cache = { data: null, ts: 0, params: "" };
  * Fetches notifications from the external API with pagination & filtering.
  * Results are cached for CACHE_TTL_MS to reduce upstream load.
  */
-async function fetchNotifications({ limit = 20, page = 1, notification_type } = {}) {
-  const params = { limit, page };
-  if (notification_type) params.notification_type = notification_type;
-  const cacheKey = JSON.stringify(params);
-
+async function fetchNotifications({ limit = 10, page = 1, notification_type } = {}) {
+  const cacheKey = JSON.stringify({ limit, page, notification_type });
   const now = Date.now();
   if (cache.data && cache.params === cacheKey && now - cache.ts < CACHE_TTL_MS) {
     await log.info(`Cache HIT for params: ${cacheKey}`);
@@ -34,13 +31,33 @@ async function fetchNotifications({ limit = 20, page = 1, notification_type } = 
   await log.info(`Fetching notifications from upstream. Params: ${cacheKey}`);
   const token = await getAuthToken();
 
-  const response = await axios.get(`${BASE_URL}/notifications`, {
-    headers: { Authorization: `Bearer ${token}` },
-    params,
-  });
+  const reqLimit = Math.min(limit, 10);
+  const totalReqs = Math.ceil(limit / reqLimit);
+  
+  const promises = [];
+  for (let i = 0; i < totalReqs; i++) {
+    const params = { limit: reqLimit, page: ((page - 1) * totalReqs) + i + 1 };
+    if (notification_type && notification_type !== "all") {
+      params.notification_type = notification_type;
+    }
+    promises.push(
+      axios.get(`${BASE_URL}/notifications`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params,
+      }).then(res => res.data.notifications || res.data || [])
+    );
+  }
 
-  cache = { data: response.data, ts: now, params: cacheKey };
-  return response.data;
+  const results = await Promise.all(promises);
+  const allResults = results.flat();
+
+  const finalData = {
+    total: allResults.length, // approximation
+    notifications: allResults.slice(0, limit),
+  };
+
+  cache = { data: finalData, ts: now, params: cacheKey };
+  return finalData;
 }
 
 // ─── Priority Inbox Logic ─────────────────────────────────────────────────────
