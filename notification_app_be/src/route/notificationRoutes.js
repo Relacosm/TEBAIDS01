@@ -13,10 +13,12 @@ const {
   getNotifications,
   markAsRead,
   getPriorityNotifications,
+  postLog
 } = require("../controller/notificationController");
 
 router.get("/", getNotifications);
 router.get("/priority", getPriorityNotifications);
 router.patch("/:id/read", markAsRead);
+router.post("/logs", postLog);
 
 module.exports = router;

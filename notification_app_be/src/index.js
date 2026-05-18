@@ -17,7 +17,7 @@ const log = getLogger("config");
 // ── Global Middleware ──────────────────────────────────────────────────────────
 app.use(cors({
   origin: "http://localhost:3000",
-  methods: ["GET", "PATCH"],
+  methods: ["GET", "PATCH", "POST"],
 }));
 app.use(express.json());
 app.use(requestLogger);

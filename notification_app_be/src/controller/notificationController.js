@@ -69,4 +69,19 @@ async function getPriorityNotifications(req, res) {
   }
 }
 
-module.exports = { getNotifications, markAsRead, getPriorityNotifications };
+async function postLog(req, res) {
+  try {
+    const { level, package: pkg, message } = req.body;
+    // We can use the existing getLogger to forward this correctly
+    const frontendLog = getLogger(pkg || "frontend");
+    if (level === "error") await frontendLog.error(message);
+    else if (level === "warn") await frontendLog.warn(message);
+    else await frontendLog.info(message);
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
+module.exports = { getNotifications, markAsRead, getPriorityNotifications, postLog };

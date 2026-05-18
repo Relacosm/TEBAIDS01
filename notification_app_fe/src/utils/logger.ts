@@ -4,7 +4,7 @@
  * No standard logging libraries used.
  */
 
-const LOG_API = "http://4.224.186.213/evaluation-service/logs";
+const LOG_API = "http://localhost:5000/api/notifications/logs";
 
 type Stack = "frontend";
 type Level = "info" | "warn" | "error";
@@ -23,9 +23,8 @@ async function sendLog(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ stack: "frontend" as Stack, level, package: pkg, message }),
+      body: JSON.stringify({ level, package: pkg, message }),
     });
   } catch {
     // Swallow — never block UI for logging failures
