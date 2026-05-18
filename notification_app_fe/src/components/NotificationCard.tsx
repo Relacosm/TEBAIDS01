@@ -33,49 +33,54 @@ export default function NotificationCard({ notification, isRead, onRead }: Props
 
   return (
     <Card
-      elevation={isRead ? 0 : 3}
+      elevation={0}
       sx={{
-        mb: 1.5,
-        borderLeft: isRead ? "4px solid #e0e0e0" : `4px solid`,
-        borderLeftColor: isRead ? "#e0e0e0" : `${config.color}.main`,
-        backgroundColor: isRead ? "grey.50" : "background.paper",
-        transition: "all 0.2s ease",
-        "&:hover": { elevation: 4, transform: "translateY(-1px)" },
+        mb: 2,
+        backgroundColor: isRead ? "#f5f5f5" : "#ffffff",
+        border: "1px solid #000000",
+        transition: "none",
+        "&:hover": { backgroundColor: isRead ? "#f5f5f5" : "#eeeeee" },
       }}
     >
-      <CardActionArea onClick={() => !isRead && onRead(id)} disabled={isRead}>
-        <CardContent>
-          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={0.5}>
-            <Stack direction="row" spacing={1} alignItems="center">
+      <CardActionArea onClick={() => !isRead && onRead(id)} disabled={isRead} sx={{ p: 1 }}>
+        <CardContent sx={{ p: 2 }}>
+          <Stack sx={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
+            <Stack sx={{ flexDirection: "row", gap: 1, alignItems: "center" }}>
               {!isRead && (
-                <DotIcon sx={{ fontSize: 10, color: `${config.color}.main` }} />
+                <DotIcon sx={{ fontSize: 12, color: "#000000" }} />
               )}
               <Typography
                 variant="subtitle1"
                 fontWeight={isRead ? 400 : 700}
-                color={isRead ? "text.secondary" : "text.primary"}
+                color="#000000"
               >
                 {title}
               </Typography>
             </Stack>
             <Chip
-              icon={config.icon}
               label={notification_type}
-              color={config.color}
               size="small"
               variant={isRead ? "outlined" : "filled"}
+              sx={{ 
+                borderRadius: 0, 
+                border: "1px solid #000", 
+                backgroundColor: isRead ? "transparent" : "#000",
+                color: isRead ? "#000" : "#fff",
+                fontWeight: "bold",
+                fontFamily: "'Courier New', Courier, monospace"
+              }}
             />
           </Stack>
-          <Typography variant="body2" color="text.secondary" mb={1}>
+          <Typography variant="body2" color="#000000" mb={3}>
             {message}
           </Typography>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
-            <Typography variant="caption" color="text.disabled">
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Typography variant="caption" color="#555555">
               {formattedDate}
             </Typography>
             {isRead && (
-              <Typography variant="caption" color="text.disabled">
-                Read
+              <Typography variant="caption" color="#000000" fontWeight="bold">
+                READ
               </Typography>
             )}
           </Box>

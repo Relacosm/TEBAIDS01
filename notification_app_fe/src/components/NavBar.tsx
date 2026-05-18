@@ -12,8 +12,8 @@ export default function NavBar() {
   const pathname = usePathname();
 
   return (
-    <AppBar position="sticky" elevation={2} sx={{ backgroundColor: "primary.main" }}>
-      <Toolbar sx={{ justifyContent: "space-between" }}>
+    <AppBar position="sticky" elevation={0}>
+      <Toolbar sx={{ justifyContent: "space-between", py: 1 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton color="inherit" size="small">
             <NotificationsIcon />

@@ -14,7 +14,7 @@ interface Props {
 export default function Pagination({ page, total, limit, onPrev, onNext }: Props) {
   const totalPages = Math.ceil(total / limit) || 1;
   return (
-    <Stack direction="row" justifyContent="center" alignItems="center" spacing={2} mt={3}>
+    <Stack sx={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 2, mt: 3 }}>
       <Button
         id="pagination-prev"
         variant="outlined"
