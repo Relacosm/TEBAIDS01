@@ -27,10 +27,15 @@ async function getAuthToken() {
     clientSecret: process.env.CLIENT_SECRET,
   };
 
-  const response = await axios.post(`${BASE_URL}/auth`, payload);
-  cachedToken = response.data.access_token;
-  tokenExpiry = response.data.expires_in;
-  return cachedToken;
+  try {
+    const response = await axios.post(`${BASE_URL}/auth`, payload);
+    cachedToken = response.data.access_token;
+    tokenExpiry = response.data.expires_in;
+    return cachedToken;
+  } catch (error) {
+    console.error("[Auth] Failed to get token:", error.response?.data || error.message);
+    throw error;
+  }
 }
 
 module.exports = { getAuthToken };
