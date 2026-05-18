@@ -1,66 +1,105 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { Container, Typography, Box, CircularProgress, Alert } from "@mui/material";
+import NotificationCard from "@/components/NotificationCard";
+import FilterBar from "@/components/FilterBar";
+import Pagination from "@/components/Pagination";
+import { fetchNotifications } from "@/api/notificationApi";
+import { Notification, NotificationType } from "@/types/notification";
+import { useReadState } from "@/hooks/useReadState";
+import { createFELogger } from "@/utils/logger";
+
+const MOCK_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."; // Mock for frontend
+const log = createFELogger(MOCK_TOKEN, "page");
 
 export default function Home() {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [type, setType] = useState<NotificationType>("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const { isRead, markRead } = useReadState();
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+      await log.info(`Fetching notifications for page ${page}`);
+      const data = await fetchNotifications({ page, limit, notification_type: type });
+      if (data.success) {
+        setNotifications(data.notifications || []);
+        setTotal(data.total || 0);
+      } else {
+        throw new Error("Failed to load notifications");
+      }
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+      await log.error(`Error fetching notifications: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, limit, type]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleRead = (id: string) => {
+    markRead(id);
+    // Optimistically update the UI is handled by useReadState + isRead(id) in the component
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Typography variant="h4" fontWeight={700} mb={3}>
+        All Notifications
+      </Typography>
+
+      <FilterBar
+        type={type}
+        limit={limit}
+        onTypeChange={(t) => { setType(t); setPage(1); }}
+        onLimitChange={(l) => { setLimit(l); setPage(1); }}
+      />
+
+      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" py={10}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <>
+          {notifications.length === 0 ? (
+            <Typography variant="body1" color="text.secondary" textAlign="center" py={5}>
+              No notifications found.
+            </Typography>
+          ) : (
+            notifications.map((notif) => (
+              <NotificationCard
+                key={notif.id}
+                notification={notif}
+                isRead={isRead(notif.id)}
+                onRead={handleRead}
+              />
+            ))
+          )}
+
+          {total > limit && (
+            <Pagination
+              page={page}
+              total={total}
+              limit={limit}
+              onPrev={() => setPage((p) => Math.max(1, p - 1))}
+              onNext={() => setPage((p) => p + 1)}
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+          )}
+        </>
+      )}
+    </Container>
   );
 }
