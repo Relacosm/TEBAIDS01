@@ -69,13 +69,13 @@ export default function Home() {
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
       {loading ? (
-        <Box display="flex" justifyContent="center" py={10}>
+        <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
           <CircularProgress />
         </Box>
       ) : (
         <>
           {notifications.length === 0 ? (
-            <Typography variant="body1" color="text.secondary" textAlign="center" py={5}>
+            <Typography variant="body1" color="text.secondary" sx={{ textAlign: "center", py: 5 }}>
               No notifications found.
             </Typography>
           ) : (

@@ -22,7 +22,7 @@ const TYPES: { label: string; value: NotificationType }[] = [
 
 export default function FilterBar({ type, limit, onTypeChange, onLimitChange }: Props) {
   return (
-    <Stack direction={{ xs: "column", sm: "row" }} spacing={2} mb={3}>
+    <Stack sx={{ flexDirection: { xs: "column", sm: "row" }, gap: 2, mb: 3 }}>
       <FormControl size="small" sx={{ minWidth: 160 }}>
         <InputLabel id="type-filter-label">Type</InputLabel>
         <Select
@@ -52,7 +52,7 @@ export default function FilterBar({ type, limit, onTypeChange, onLimitChange }: 
           const v = parseInt(e.target.value);
           if (v > 0 && v <= 100) onLimitChange(v);
         }}
-        inputProps={{ min: 1, max: 100 }}
+        slotProps={{ htmlInput: { min: 1, max: 100 } }}
         sx={{ width: 140 }}
       />
     </Stack>

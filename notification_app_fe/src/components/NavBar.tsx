@@ -14,7 +14,7 @@ export default function NavBar() {
   return (
     <AppBar position="sticky" elevation={2} sx={{ backgroundColor: "primary.main" }}>
       <Toolbar sx={{ justifyContent: "space-between" }}>
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton color="inherit" size="small">
             <NotificationsIcon />
           </IconButton>
@@ -23,7 +23,7 @@ export default function NavBar() {
           </Typography>
         </Box>
 
-        <Box display="flex" gap={1}>
+        <Box sx={{ display: "flex", gap: 1 }}>
           <Button
             id="nav-all"
             component={Link}
