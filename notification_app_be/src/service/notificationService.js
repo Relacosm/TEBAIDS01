@@ -40,11 +40,22 @@ async function fetchNotifications({ limit = 10, page = 1, notification_type } = 
     if (notification_type && notification_type !== "all") {
       params.notification_type = notification_type;
     }
+
     promises.push(
       axios.get(`${BASE_URL}/notifications`, {
         headers: { Authorization: `Bearer ${token}` },
         params,
-      }).then(res => res.data.notifications || res.data || [])
+      }).then(res => {
+        const items = res.data.notifications || res.data || [];
+        return items.map(item => ({
+          id: item.ID || item.id,
+          notification_type: item.Type || item.notification_type,
+          message: item.Message || item.message,
+          created_at: item.Timestamp || item.created_at,
+          title: item.Type ? `${item.Type} Notification` : "Notification",
+          is_read: false
+        }));
+      })
     );
   }
 
