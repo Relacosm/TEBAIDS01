@@ -19,12 +19,12 @@ async function getAuthToken() {
   }
 
   const payload = {
-    companyName: process.env.COMPANY_NAME,
+    email: process.env.EMAIL,
+    name: process.env.NAME,
+    rollNo: process.env.ROLL_NO,
+    accessCode: process.env.ACCESS_CODE,
     clientID: process.env.CLIENT_ID,
     clientSecret: process.env.CLIENT_SECRET,
-    ownerName: process.env.OWNER_NAME,
-    ownerEmail: process.env.OWNER_EMAIL,
-    rollNo: process.env.ROLL_NO,
   };
 
   const response = await axios.post(`${BASE_URL}/auth`, payload);
